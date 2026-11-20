@@ -3,24 +3,21 @@ import Box from '@mui/material/Box'
 import Collapse from '@mui/material/Collapse'
 import Typography from '@mui/material/Typography'
 import { design as d, weight } from '../designTokens'
-import { osiLayers } from '../data/osiLayers'
+import { backendProjects } from '../data/backendProjects'
 
 const rowFill = d.panel
-/** Green stack — sage/ink accents only (no rose hairline on rows). */
-const stackLine = 'rgba(138, 158, 138, 0.22)'
 const stackRuleGradient = `linear-gradient(180deg, ${d.panel}, ${d.offWhite})`
-const stackDivider = `1px solid ${stackLine}`
 
-export function OsiLayerStack() {
-  const [expanded, setExpanded] = useState<Set<number>>(() => new Set())
+export function ListColumnStack() {
+  const [expanded, setExpanded] = useState<Set<string>>(() => new Set())
 
-  const toggle = useCallback((layerNumber: number) => {
+  const toggle = useCallback((name: string) => {
     setExpanded((prev) => {
       const next = new Set(prev)
-      if (next.has(layerNumber)) {
-        next.delete(layerNumber)
+      if (next.has(name)) {
+        next.delete(name)
       } else {
-        next.add(layerNumber)
+        next.add(name)
       }
       return next
     })
@@ -38,38 +35,39 @@ export function OsiLayerStack() {
         gap: 1.5,
       }}
     >
-      {osiLayers.map((layer) => {
-        const isOpen = expanded.has(layer.number)
-        const panelId = `osi-layer-panel-${layer.number}`
-        const controlId = `osi-layer-control-${layer.number}`
+      {backendProjects.map((item) => {
+        const isOpen = expanded.has(item.name)
+        const slug = item.name.toLowerCase().replace(/\s+/g, '-')
+        const panelId = `list-column-panel-${slug}`
+        const controlId = `list-column-control-${slug}`
 
         return (
-          <Box component="li" key={layer.number} sx={{ m: 0, p: 0 }}>
+          <Box component="li" key={item.name} sx={{ m: 0, p: 0 }}>
             <Box
               component="button"
               type="button"
               id={controlId}
               aria-expanded={isOpen}
               aria-controls={panelId}
-              onClick={() => toggle(layer.number)}
+              onClick={() => toggle(item.name)}
               sx={{
-                display: 'grid',
-                gridTemplateColumns: '1fr 2.75rem',
-                alignItems: 'stretch',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
                 width: '100%',
                 minHeight: 46,
-                p: 0,
+                px: 1.5,
                 border: 'none',
                 cursor: 'pointer',
-                textAlign: 'left',
+                textAlign: 'center',
                 background: rowFill,
                 transition: 'opacity 0.2s ease',
                 '&:hover': { opacity: 0.92 },
-                '&:hover .OsiLayer-name, &:focus-visible .OsiLayer-name': {
+                '&:hover .ListColumn-rowTitle, &:focus-visible .ListColumn-rowTitle': {
                   color: d.pillInk,
                 },
                 ...(isOpen && {
-                  '& .OsiLayer-name': { color: d.pillInk, fontWeight: weight.bold },
+                  '& .ListColumn-rowTitle': { color: d.pillInk, fontWeight: weight.bold },
                 }),
                 '&:focus-visible': {
                   outline: `2px solid ${d.sage}`,
@@ -77,51 +75,20 @@ export function OsiLayerStack() {
                 },
               }}
             >
-              <Box
+              <Typography
+                className="ListColumn-rowTitle"
+                component="span"
                 sx={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  px: 1.5,
+                  fontFamily: d.display,
+                  fontWeight: weight.regular,
+                  fontSize: { xs: 17, sm: 18 },
+                  lineHeight: 1.2,
+                  color: d.ink,
+                  transition: 'color 0.2s ease',
                 }}
               >
-                <Typography
-                  className="OsiLayer-name"
-                  component="span"
-                  sx={{
-                    fontFamily: d.display,
-                    fontWeight: weight.regular,
-                    fontSize: { xs: 17, sm: 18 },
-                    lineHeight: 1.2,
-                    color: d.ink,
-                    transition: 'color 0.2s ease',
-                  }}
-                >
-                  {layer.name}
-                </Typography>
-              </Box>
-              <Box
-                sx={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  bgcolor: '#E4D8EC',
-                  borderLeft: stackDivider,
-                }}
-              >
-                <Typography
-                  component="span"
-                  sx={{
-                    fontFamily: d.sans,
-                    fontWeight: weight.bold,
-                    fontSize: 12,
-                    letterSpacing: '0.06em',
-                    color: d.pillInk,
-                  }}
-                >
-                  {layer.number}
-                </Typography>
-              </Box>
+                {item.name}
+              </Typography>
             </Box>
 
             <Collapse
@@ -164,7 +131,7 @@ export function OsiLayerStack() {
                     textAlign: 'justify',
                   }}
                 >
-                  {layer.description}
+                  {item.description}
                 </Typography>
               </Box>
             </Collapse>

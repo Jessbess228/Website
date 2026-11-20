@@ -1,7 +1,7 @@
 import Box from '@mui/material/Box'
 import { Footer } from '../components/Footer'
 import { HeroResume } from '../components/HeroResume'
-import { OsiLayersColumn } from '../components/OsiLayersColumn'
+import { ListColumn } from '../components/ListColumn'
 import { ProjectTile } from '../components/ProjectTile'
 import { SectionHeading } from '../components/SectionHeading'
 import { projects } from '../data/projects'
@@ -47,7 +47,7 @@ export function Home() {
             </Box>
 
             <Box>
-              <OsiLayersColumn />
+              <ListColumn />
             </Box>
           </Box>
         </Box>
