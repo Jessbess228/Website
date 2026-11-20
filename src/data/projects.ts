@@ -32,13 +32,6 @@ export const projects: Project[] = [
       'To edit copy and styling click the pen icon in the footer — On save, the page overwrites a JSON layout file, this is persisted in Google Cloud Storage',
     ],
   },
-  {
-    slug: 'web-server',
-    title: 'Web Server',
-    summary: 'Coming Soon',
-    stack: [],
-    body: ['Coming Soon'],
-  },
 ]
 
 /** Find a project by URL slug, or undefined if the slug is unknown. */
