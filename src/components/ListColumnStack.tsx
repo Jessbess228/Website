@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react'
 import Box from '@mui/material/Box'
 import Collapse from '@mui/material/Collapse'
+import Link from '@mui/material/Link'
 import Typography from '@mui/material/Typography'
 import { design as d, weight } from '../designTokens'
 import { backendProjects } from '../data/backendProjects'
@@ -129,9 +130,27 @@ export function ListColumnStack() {
                     lineHeight: 1.65,
                     color: d.pillInk,
                     textAlign: 'justify',
+                    whiteSpace: 'pre-line',
                   }}
                 >
                   {item.description}
+                  {item.codeUrl ? (
+                    <>
+                      <Link
+                        href={item.codeUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        sx={{
+                          color: d.sage,
+                          fontWeight: weight.bold,
+                          textUnderlineOffset: 3,
+                        }}
+                      >
+                        here
+                      </Link>
+                      {item.descriptionContinued ?? '.'}
+                    </>
+                  ) : null}
                 </Typography>
               </Box>
             </Collapse>
