@@ -11,15 +11,14 @@ function scrollWindowToTop() {
 
 /** Client-side links keep the previous scroll; reset so project pages start at the top. */
 function ScrollToTop() {
-  const { pathname } = useLocation()
+  const { pathname, hash } = useLocation()
 
   useLayoutEffect(() => {
     window.history.scrollRestoration = 'manual'
-    scrollWindowToTop()
-    // Browser restoration can run after this effect; win that race on the next frame.
-    const frame = requestAnimationFrame(scrollWindowToTop)
-    return () => cancelAnimationFrame(frame)
-  }, [pathname])
+    const target = hash ? document.getElementById(hash.slice(1)) : null
+    if (target) target.scrollIntoView({ block: 'start', behavior: 'instant' })
+    else scrollWindowToTop()
+  }, [pathname, hash])
 
   return null
 }

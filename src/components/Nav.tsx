@@ -2,13 +2,10 @@ import AppBar from '@mui/material/AppBar'
 import Box from '@mui/material/Box'
 import Link from '@mui/material/Link'
 import Toolbar from '@mui/material/Toolbar'
-import { Link as RouterLink, useLocation } from 'react-router-dom'
+import { Link as RouterLink } from 'react-router-dom'
 import { design as d, weight } from '../designTokens'
 
 export function Nav() {
-  const { pathname } = useLocation()
-  const onHome = pathname === '/'
-
   return (
     // position="sticky" keeps the bar visible while scrolling.
     // Styling is set here rather than in theme.ts so the bar matches the
@@ -45,7 +42,8 @@ export function Nav() {
 
         <Box component="nav" aria-label="Primary" sx={{ display: 'flex', alignItems: 'center' }}>
           <Link
-            href={onHome ? '#projects' : '/#projects'}
+            component={RouterLink}
+            to="/#projects"
             underline="none"
             sx={{
               px: '12px',

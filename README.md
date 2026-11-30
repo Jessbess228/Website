@@ -17,7 +17,7 @@ npm install --ignore-scripts
 npm run dev
 ```
 
-Open `http://127.0.0.1:5173` in your browser.
+
 The puppy page calls the Go service directly at `http://127.0.0.1:8080`. There is no `/api` proxy; Go's default CORS origins allow Vite's `localhost:5173` and `127.0.0.1:5173`.
 
 ### Production build (local)
