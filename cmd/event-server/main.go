@@ -71,8 +71,21 @@ func newDefaultHandler() http.HandlerFunc {
 	}
 }
 
+func clientIP(r *http.Request) string {
+	if forwarded := r.Header.Get("X-Forwarded-For"); forwarded != "" {
+		ip, _, _ := strings.Cut(forwarded, ",")
+		return strings.TrimSpace(ip)
+	}
+	return r.RemoteAddr
+}
+
+// TODO 1. add log generation for sync layout update and 3. configure this event handler
+// to then direct run 2. slog loki which will send info to loki
+
 func newEventHandler(events chan<- Event) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+
+		log.Printf("EVENT: this event is coming from %v", clientIP(r))
 
 		r.Body = http.MaxBytesReader(w, r.Body, 4096)
 
