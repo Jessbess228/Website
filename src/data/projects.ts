@@ -18,7 +18,7 @@ export const projects: Project[] = [
     stack: ['Go', 'SQLite', 'REST API'],
     body: [
       'This project fetches dog profiles from The Dog API, stores them in SQLite, and exposes a searchable Go REST API with breed information.',
-      'A background script re-queries the Dog API on an interval, handles duplicates and accumulates unique breed data over time.',
+      'The Dog API is queried on an interval, handles duplication and accumulates unique breed data.',
     ],
   },
   {
