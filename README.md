@@ -10,6 +10,7 @@ Personal portfolio site for [jessicaberry.info](https://jessicaberry.info).
 
 ## Local development
 
+
 ### Frontend
 
 ```bash
