@@ -9,7 +9,7 @@ import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import useMediaQuery from '@mui/material/useMediaQuery'
 import type { ReactNode } from 'react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   fetchPuppies,
   fetchPuppyFilters,
@@ -24,6 +24,18 @@ import { getProjectBySlug } from '../data/projects'
 const project = getProjectBySlug('puppies')
 
 const DEFAULT_LIFESPAN: [number, number] = [0, 20]
+const PAGE_SIZE = 12
+
+function sameSearch(a: PuppySearchParams, b: PuppySearchParams) {
+  return (
+    a.q === b.q &&
+    a.name === b.name &&
+    a.size === b.size &&
+    a.breed_group === b.breed_group &&
+    a.min_lifespan === b.min_lifespan &&
+    a.max_lifespan === b.max_lifespan
+  )
+}
 
 // Placeholder filter lists so the UI can render before the filters request returns
 const emptyFilters: PuppyFilters = {
@@ -207,13 +219,16 @@ export function PuppiesPage() {
   })
   // Used in useEffect, this data is sent to the API
   const [debounced, setDebounced] = useState(params)
+  const [filtersReady, setFiltersReady] = useState(false)
   const [retryKey, setRetryKey] = useState(0)
   const [puppies, setPuppies] = useState<Puppy[]>([])
+  const [page, setPage] = useState(0)
   const [count, setCount] = useState(0)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   // Separate error to handle filter failure
   const [filtersError, setFiltersError] = useState<string | null>(null)
+  const resultsRef = useRef<HTMLDivElement>(null)
 
   // ----- Effects -----
 
@@ -222,7 +237,15 @@ export function PuppiesPage() {
    * effect: one API call after typing pauses, not one per keystroke.
    */
   useEffect(() => {
-    const pendingTimeout = window.setTimeout(() => setDebounced(params), 300)
+    const pendingTimeout = window.setTimeout(() => {
+      let changed = false
+      setDebounced((current) => {
+        if (sameSearch(current, params)) return current
+        changed = true
+        return params
+      })
+      if (changed) setPage(0)
+    }, 300)
     return () => window.clearTimeout(pendingTimeout)
   }, [params])
 
@@ -235,18 +258,26 @@ export function PuppiesPage() {
         setFilters(next)
         const range: [number, number] = [next.lifespan_min, next.lifespan_max]
         setLifespanRange(range)
-        // Seed search params with the real lifespan extent from the DB
-        setParams((prev) => ({
-          ...prev,
+        // Seed search params with the real lifespan extent from the DB.
+        // Update debounced in the same turn so the list waits for these bounds.
+        const seeded = {
           min_lifespan: range[0],
           max_lifespan: range[1],
-        }))
+        }
+        setParams((prev) => ({ ...prev, ...seeded }))
+        setDebounced((prev) => {
+          const nextParams = { ...prev, ...seeded }
+          return sameSearch(prev, nextParams) ? prev : nextParams
+        })
       })
       .catch((err: unknown) => {
         // Ignore aborts — expected on navigation away
         if ((err as Error).name === 'AbortError') return
         console.error(err)
         setFiltersError(err instanceof Error ? err.message : 'Could not load puppy filters.')
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setFiltersReady(true)
       })
     return () => controller.abort()
   }, [])
@@ -256,6 +287,8 @@ export function PuppiesPage() {
    * AbortController cancels the previous request when dependencies change.
    */
   useEffect(() => {
+    if (!filtersReady) return
+
     const controller = new AbortController()
     setLoading(true)
     setError(null)
@@ -264,6 +297,7 @@ export function PuppiesPage() {
       .then((data) => {
         setPuppies(data.results)
         setCount(data.count)
+        setPage(0)
       })
       .catch((err: unknown) => {
         if ((err as Error).name === 'AbortError') return
@@ -279,7 +313,7 @@ export function PuppiesPage() {
       })
 
     return () => controller.abort()
-  }, [debounced, retryKey])
+  }, [debounced, retryKey, filtersReady])
 
   // ----- Event helpers -----
 
@@ -291,6 +325,7 @@ export function PuppiesPage() {
   /** Re-run search immediately (bypass waiting for debounce). */
   const retrySearch = () => {
     setDebounced(params)
+    setPage(0)
     setRetryKey((key) => key + 1)
   }
 
@@ -306,6 +341,16 @@ export function PuppiesPage() {
       min_lifespan: range[0],
       max_lifespan: range[1],
     })
+  }
+
+  const pageCount = Math.max(1, Math.ceil(puppies.length / PAGE_SIZE))
+  const currentPage = Math.min(page, pageCount - 1)
+  const pageStart = currentPage * PAGE_SIZE
+  const visiblePuppies = puppies.slice(pageStart, pageStart + PAGE_SIZE)
+
+  const showPage = (nextPage: number) => {
+    setPage(nextPage)
+    resultsRef.current?.scrollIntoView({ block: 'start', behavior: reduceMotion ? 'instant' : 'smooth' })
   }
 
   // ----- Render -----
@@ -662,6 +707,7 @@ export function PuppiesPage() {
           {/* ---- Result cards ---- */}
           {!loading && puppies.length > 0 && (
             <Box
+              ref={resultsRef}
               sx={{
                 display: 'grid',
                 gridTemplateColumns: {
@@ -672,7 +718,7 @@ export function PuppiesPage() {
                 gap: 5,
               }}
             >
-              {puppies.map((puppy) => (
+              {visiblePuppies.map((puppy) => (
                 <Box
                   key={puppy.id}
                   sx={{
@@ -781,6 +827,56 @@ export function PuppiesPage() {
                   </Stack>
                 </Box>
               ))}
+            </Box>
+          )}
+
+          {!loading && puppies.length > PAGE_SIZE && (
+            <Box
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 2,
+                flexWrap: 'wrap',
+              }}
+            >
+              <Typography sx={metaTextSx}>
+                Showing {pageStart + 1}–{pageStart + visiblePuppies.length} of {count}
+              </Typography>
+              <Box sx={{ display: 'flex', gap: '12px' }}>
+                <Box
+                  component="button"
+                  type="button"
+                  onClick={() => showPage(currentPage - 1)}
+                  disabled={currentPage === 0}
+                  sx={{
+                    ...buttonSx,
+                    bgcolor: 'transparent',
+                    border: `1px solid ${d.rose}`,
+                    color: d.rose,
+                    '&:hover': { bgcolor: `rgba(${d.roseRgb}, 0.08)` },
+                    '&:disabled': { opacity: 0.4, cursor: 'default' },
+                  }}
+                >
+                  Previous
+                </Box>
+                <Box
+                  component="button"
+                  type="button"
+                  onClick={() => showPage(currentPage + 1)}
+                  disabled={currentPage >= pageCount - 1}
+                  sx={{
+                    ...buttonSx,
+                    bgcolor: d.rose,
+                    border: `1px solid ${d.rose}`,
+                    color: d.offWhite,
+                    '&:hover': { bgcolor: d.ink, borderColor: d.ink },
+                    '&:disabled': { opacity: 0.4, cursor: 'default' },
+                  }}
+                >
+                  Next
+                </Box>
+              </Box>
             </Box>
           )}
 
