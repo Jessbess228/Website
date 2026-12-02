@@ -13,6 +13,7 @@ import { useEffect, useRef, useState } from 'react'
 import {
   fetchPuppies,
   fetchPuppyFilters,
+  PUPPY_PAGE_SIZE,
   type Puppy,
   type PuppyFilters,
   type PuppySearchParams,
@@ -24,7 +25,6 @@ import { getProjectBySlug } from '../data/projects'
 const project = getProjectBySlug('puppies')
 
 const DEFAULT_LIFESPAN: [number, number] = [0, 20]
-const PAGE_SIZE = 12
 
 function sameSearch(a: PuppySearchParams, b: PuppySearchParams) {
   return (
@@ -293,11 +293,10 @@ export function PuppiesPage() {
     setLoading(true)
     setError(null)
 
-    fetchPuppies(debounced, controller.signal)
+    fetchPuppies(debounced, controller.signal, page)
       .then((data) => {
         setPuppies(data.results)
         setCount(data.count)
-        setPage(0)
       })
       .catch((err: unknown) => {
         if ((err as Error).name === 'AbortError') return
@@ -313,7 +312,7 @@ export function PuppiesPage() {
       })
 
     return () => controller.abort()
-  }, [debounced, retryKey, filtersReady])
+  }, [debounced, page, retryKey, filtersReady])
 
   // ----- Event helpers -----
 
@@ -343,10 +342,9 @@ export function PuppiesPage() {
     })
   }
 
-  const pageCount = Math.max(1, Math.ceil(puppies.length / PAGE_SIZE))
-  const currentPage = Math.min(page, pageCount - 1)
-  const pageStart = currentPage * PAGE_SIZE
-  const visiblePuppies = puppies.slice(pageStart, pageStart + PAGE_SIZE)
+  const pageCount = Math.max(1, Math.ceil(count / PUPPY_PAGE_SIZE))
+  const currentPage = Math.min(page, Math.max(0, pageCount - 1))
+  const pageStart = currentPage * PUPPY_PAGE_SIZE
 
   const showPage = (nextPage: number) => {
     setPage(nextPage)
@@ -718,7 +716,7 @@ export function PuppiesPage() {
                 gap: 5,
               }}
             >
-              {visiblePuppies.map((puppy) => (
+              {puppies.map((puppy) => (
                 <Box
                   key={puppy.id}
                   sx={{
@@ -830,7 +828,7 @@ export function PuppiesPage() {
             </Box>
           )}
 
-          {!loading && puppies.length > PAGE_SIZE && (
+          {!loading && count > PUPPY_PAGE_SIZE && (
             <Box
               sx={{
                 display: 'flex',
@@ -841,14 +839,14 @@ export function PuppiesPage() {
               }}
             >
               <Typography sx={metaTextSx}>
-                Showing {pageStart + 1}–{pageStart + visiblePuppies.length} of {count}
+                Showing {pageStart + 1}–{pageStart + puppies.length} of {count}
               </Typography>
               <Box sx={{ display: 'flex', gap: '12px' }}>
                 <Box
                   component="button"
                   type="button"
                   onClick={() => showPage(currentPage - 1)}
-                  disabled={currentPage === 0}
+                  disabled={loading || currentPage === 0}
                   sx={{
                     ...buttonSx,
                     bgcolor: 'transparent',
@@ -864,7 +862,7 @@ export function PuppiesPage() {
                   component="button"
                   type="button"
                   onClick={() => showPage(currentPage + 1)}
-                  disabled={currentPage >= pageCount - 1}
+                  disabled={loading || currentPage >= pageCount - 1}
                   sx={{
                     ...buttonSx,
                     bgcolor: d.rose,

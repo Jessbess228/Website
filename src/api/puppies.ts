@@ -51,6 +51,8 @@ export type PuppyListResponse = {
   results: Puppy[]
 }
 
+export const PUPPY_PAGE_SIZE = 12
+
 const API_BASE_URL = (
   import.meta.env.VITE_PUPPY_API_BASE_URL ||
   (import.meta.env.DEV ? 'http://127.0.0.1:8080' : '')
@@ -65,7 +67,7 @@ function apiUrl(path: string): string {
   return `${API_BASE_URL}${path}`
 }
 
-function toQuery(params: PuppySearchParams): string {
+function toQuery(params: Record<string, string | number | undefined | null>): string {
   const search = new URLSearchParams()
   for (const [key, value] of Object.entries(params)) {
     // filter out undefined, null, and empty strings
@@ -120,9 +122,10 @@ async function apiGetJson<T>(path: string, label: string, signal?: AbortSignal):
 export async function fetchPuppies(
   params: PuppySearchParams = {},
   signal?: AbortSignal,
+  page = 0,
 ): Promise<PuppyListResponse> {
   const data = await apiGetJson<PuppyListResponse>(
-    apiUrl(`/api/puppies/${toQuery(params)}`),
+    apiUrl(`/api/puppies/${toQuery({ ...params, page, page_size: PUPPY_PAGE_SIZE })}`),
     'Puppy list',
     signal,
   )
