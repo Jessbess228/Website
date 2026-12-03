@@ -401,22 +401,20 @@ export function PuppiesPage() {
               {project?.title ?? 'Dog Breed Data Collection'}
             </Typography>
 
-            {[project?.summary, ...(project?.body ?? [])]
-              .filter((paragraph): paragraph is string => Boolean(paragraph))
-              .map((paragraph) => (
-                <Typography
-                  key={paragraph}
-                  sx={{
-                    fontFamily: d.sans,
-                    fontWeight: weight.light,
-                    fontSize: 16,
-                    lineHeight: 1.6,
-                    color: d.body,
-                  }}
-                >
-                  {paragraph}
-                </Typography>
-              ))}
+            {(project?.body ?? []).map((paragraph) => (
+              <Typography
+                key={paragraph}
+                sx={{
+                  fontFamily: d.sans,
+                  fontWeight: weight.light,
+                  fontSize: 16,
+                  lineHeight: 1.6,
+                  color: d.body,
+                }}
+              >
+                {paragraph}
+              </Typography>
+            ))}
           </Stack>
 
           <Box aria-hidden sx={{ height: '1px', bgcolor: d.hairlineSoft }} />
