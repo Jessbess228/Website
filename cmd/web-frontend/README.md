@@ -14,6 +14,7 @@ Personal portfolio site for [jessicaberry.info](https://jessicaberry.info).
 ### Frontend
 
 ```bash
+cd cmd/web-frontend
 npm install --ignore-scripts
 npm run dev
 ```
@@ -24,15 +25,27 @@ The puppy page calls the Go service directly at `http://127.0.0.1:8080`. There i
 ### Production build (local)
 
 ```bash
+cd cmd/web-frontend
 npm install --ignore-scripts
 npm run build
 ```
 
-Output is in `dist/`. Preview with:
+Output is in `cmd/web-frontend/dist/`. From the frontend directory, preview with:
 
 ```bash
 npx --yes serve -s dist -l 9000
 ```
+
+### Event logger
+
+The Go event logger runs on port `8082` when started locally:
+
+```bash
+go run ./cmd/event-logger
+```
+
+In the Docker image, the logger starts alongside Nginx and accepts `POST /events`
+through the website's origin. The logger is not yet called by the frontend.
 
 ### Puppy API (required for `/puppies`)
 

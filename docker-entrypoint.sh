@@ -2,7 +2,9 @@
 set -eu
 
 PORT="${PORT:-8080}"
+EVENT_PORT="${EVENT_PORT:-8082}"
 export PORT
+export EVENT_PORT
 
 mkdir -p /etc/nginx/conf.d/proxies
 
@@ -75,7 +77,7 @@ location /cms-api {
 EOF
 fi
 
-envsubst '${PORT}' < /etc/nginx/templates/default.conf.template \
+envsubst '${PORT} ${EVENT_PORT}' < /etc/nginx/templates/default.conf.template \
   > /etc/nginx/conf.d/default.conf
 
-exec nginx -g 'daemon off;'
+exec supervisord -n -c /etc/supervisor/supervisord.conf
