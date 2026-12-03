@@ -6,7 +6,7 @@ export function ListColumn() {
   return (
     <Box component="div" id="backend-projects" sx={{ scrollMarginTop: 80 }}>
       <Box sx={{ textAlign: 'center' }}>
-        <SectionHeading title="Back-end Features" alignEyebrowGap />
+        <SectionHeading title="Back-end Projects" alignEyebrowGap />
       </Box>
       <Box
         id="backend-projects-panel"
