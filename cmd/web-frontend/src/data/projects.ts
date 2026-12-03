@@ -17,8 +17,7 @@ export const projects: Project[] = [
       'A Go data API that collects dog breed information and serves it to the portfolio’s Puppies page.',
     stack: ['Go', 'SQLite', 'REST API'],
     body: [
-      'This services provides an API for the portfolio’s Puppies page containg dog breed data from a publically available source (The Dog API). It periodically fetches dog profiles from The Dog API, stores unique breed data in SQLite, and exposes a searchable Go REST API.',
-      'The browser requests data directly from the Puppy API’s public URL, so the API allows the portfolio website’s origin through CORS.',
+      'This Go service provides an API for the portfolio’s Puppies page containg dog breed data from The Dog API. It stores unique breed data in SQLite for efficient retrieval while querying.',
     ],
   },
   {
