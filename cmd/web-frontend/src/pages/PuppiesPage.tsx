@@ -628,7 +628,7 @@ export function PuppiesPage() {
                     '&:disabled': { opacity: 0.6, cursor: 'default' },
                   }}
                 >
-                  Retry search
+                  Search
                 </Box>
               </Box>
 
@@ -697,8 +697,7 @@ export function PuppiesPage() {
           {/* Successful response but zero matches */}
           {!loading && !error && puppies.length === 0 && (
             <Typography sx={metaTextSx}>
-              No dogs match these filters yet. The API refreshes from The Dog API on an
-              interval, so try again shortly or clear filters.
+             
             </Typography>
           )}
 
