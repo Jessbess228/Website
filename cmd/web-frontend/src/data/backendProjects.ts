@@ -10,9 +10,9 @@ export const backendProjects: BackendProject[] = [
       'I set up CI by adding a Test Suite that checks base functionality on PRs through GitHub Actions to prevent regression.\nI set up CD by setting GCP to serve a Docker image from the main branch of my repo, w/ auto redeploy when main is updated.',
   },
   {
-    name: 'Microservice -> Monolith',
+    name: 'Microservices',
     description:
-      'I migrated my individualised services to one repo because I realised simpler is better.\nRewriting each from Node/Python to Go I was able to consolidate the many backends into one webserver in one repo.\n\nTo do this without my services going down, I split the work into phases and I used controlled deployments in GCP to ensure traffic always went to the working site.',
+      'Each of my services are deployed separately and communicate via REST API either directly or through a nginx proxy.\n\nThe backends were migrated from Node/Python to Go\nTo do this without my services going down, I split the work into phases and I used controlled deployments in GCP to ensure traffic always went to the working version.',
   },
   {
     name: 'Grafana Site Monitoring',
