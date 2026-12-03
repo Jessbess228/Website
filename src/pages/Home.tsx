@@ -1,33 +1,56 @@
 import Box from '@mui/material/Box'
 import { Footer } from '../components/Footer'
 import { HeroResume } from '../components/HeroResume'
+import { ListColumn } from '../components/ListColumn'
 import { ProjectTile } from '../components/ProjectTile'
-import { Section } from '../components/Section'
+import { SectionHeading } from '../components/SectionHeading'
 import { projects } from '../data/projects'
 
 export function Home() {
   return (
     <Box component="main">
-      {/* Full-bleed hero + resume, so the photo runs to the viewport edge */}
       <HeroResume />
 
-      {/* Everything below stays on the site's standard centred column */}
       <Box sx={{ px: { xs: 2, sm: 3 } }}>
-        <Section id="projects" eyebrow="Selected work" title="Projects">
+        <Box
+          component="section"
+          id="projects"
+          sx={{
+            py: { xs: 5, md: 7 },
+            scrollMarginTop: 80,
+            maxWidth: 1080,
+            mx: 'auto',
+          }}
+        >
           <Box
             sx={{
               display: 'grid',
-              gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' },
-              // 40px both axes, per the Figma grid
-              gap: 5,
+              gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' },
+              gap: { xs: 6, md: 5 },
               alignItems: 'start',
             }}
           >
-            {projects.map((project, i) => (
-              <ProjectTile key={project.slug} project={project} index={i} />
-            ))}
+            <Box>
+              <SectionHeading eyebrow="Selected work" title="Projects" />
+              <Box
+                sx={{
+                  display: 'grid',
+                  gridTemplateColumns: '1fr',
+                  gap: 5,
+                  alignItems: 'start',
+                }}
+              >
+                {projects.map((project, i) => (
+                  <ProjectTile key={project.slug} project={project} index={i} />
+                ))}
+              </Box>
+            </Box>
+
+            <Box>
+              <ListColumn />
+            </Box>
           </Box>
-        </Section>
+        </Box>
 
         <Box sx={{ maxWidth: 880, mx: 'auto' }}>
           <Footer />
