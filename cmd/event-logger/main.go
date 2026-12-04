@@ -37,9 +37,8 @@ func serve() error {
 		port = "8082"
 	}
 
-	// The HTTP handler only publishes. listen is the only consumer.
 	events := make(chan Event, queueCapacity)
-	go listen(events)
+	go consumeEvent(events)
 
 	server := &http.Server{
 		Addr:              ":" + port,
@@ -55,8 +54,8 @@ func serve() error {
 	return err
 }
 
-// listen handles events one at a time, in the order they were received.
-func listen(events <-chan Event) {
+// consumeEvent handles events one at a time, in the order they were received.
+func consumeEvent(events <-chan Event) {
 	for event := range events {
 		log.Printf("event %s %s", event.Name, event.Data)
 	}
@@ -67,13 +66,11 @@ func newMux(events chan<- Event) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /events", newEventHandler(events))
 	mux.HandleFunc("GET /", newDefaultHandler())
-	// mux.HandleFunc("GET /events", newReadEventHandler())
 	return mux
 }
-
 func newDefaultHandler() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		w.Write([]byte("hello"))
+		w.Write([]byte("hello, you got here from a GET / request"))
 	}
 }
 
@@ -84,9 +81,6 @@ func clientIP(r *http.Request) string {
 	}
 	return r.RemoteAddr
 }
-
-// TODO 1. add log generation for sync layout update and 3. configure this event handler
-// to then direct run 2. slog loki which will send info to loki
 
 func newEventHandler(events chan<- Event) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
