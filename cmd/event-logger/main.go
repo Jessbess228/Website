@@ -1,3 +1,9 @@
+/*
+	AI-KEEP: the goal of this server is to expose an /api/events endpoint,
+	validate the incoming JSON, write it asynchronously to Kafka.
+	using the segmentio/kafka-go because of its simple (Idiomatic Go API (Reader/Writer))
+*/
+
 package main
 
 import (
