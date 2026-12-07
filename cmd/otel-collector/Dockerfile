@@ -8,3 +8,4 @@ COPY otel-collector-config.yaml /etc/otelcol-contrib/config.yaml
 
 USER 10001:10001
 ENTRYPOINT ["/otelcol-contrib"]
+CMD ["--config=/etc/otelcol-contrib/config.yaml"]
