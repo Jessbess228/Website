@@ -11,6 +11,7 @@ node_modules
 dist
 dist-ssr
 *.local
+cmd/otel-collector/.env
 
 # Editor
 .vscode/*

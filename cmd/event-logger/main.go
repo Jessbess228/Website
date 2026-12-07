@@ -1,5 +1,5 @@
 /*
-	AI-KEEP: the goal of this server is to expose an /api/events endpoint,
+	the goal of this server is to expose an /api/events endpoint,
 	validate the incoming JSON, write it asynchronously to Kafka.
 	using the segmentio/kafka-go because of its simple (Idiomatic Go API (Reader/Writer))
 */
@@ -7,13 +7,20 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
-	"log"
+	"fmt"
+	"log/slog"
 	"net/http"
 	"os"
 	"strings"
 	"time"
+
+	"go.opentelemetry.io/contrib/bridges/otelslog"
+	"go.opentelemetry.io/otel/exporters/otlp/otlplog/otlploghttp"
+	otelLog "go.opentelemetry.io/otel/sdk/log"
+	"go.opentelemetry.io/otel/sdk/resource"
 )
 
 const queueCapacity = 16
@@ -26,9 +33,53 @@ type Event struct {
 }
 
 func main() {
-	if err := serve(); err != nil {
-		log.Fatal(err)
+	if err := run(); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
 	}
+}
+
+func run() error {
+	shutdownLogger, err := setupOTelLogging()
+	if err != nil {
+		return err
+	}
+	defer shutdownLogger()
+
+	return serve()
+}
+
+func setupOTelLogging() (func(), error) {
+	ctx := context.Background()
+	// The exporter sends log records to the Collector
+	exporter, err := otlploghttp.New(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("create OTLP log exporter: %w", err)
+	}
+	// The resource adds service metadata, such as OTEL_SERVICE_NAME
+	res, err := resource.New(ctx, resource.WithFromEnv(), resource.WithTelemetrySDK())
+	if err != nil {
+		return nil, fmt.Errorf("create telemetry resource: %w", err)
+	}
+	//The batch processor buffers records and sends them in batches.
+	loggerProvider := otelLog.NewLoggerProvider(
+		otelLog.WithProcessor(otelLog.NewBatchProcessor(exporter)),
+		otelLog.WithResource(res),
+	)
+	// The deferred shutdown gives the provider a chance to flush buffered logs when the server exits
+	shutdown := func() {
+		shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		if err := loggerProvider.Shutdown(shutdownCtx); err != nil {
+			slog.Error("shut down OpenTelemetry logger", "error", err)
+		}
+	}
+	// The bridge makes ordinary slog calls produce OpenTelemetry records.
+	slog.SetDefault(slog.New(otelslog.NewHandler(
+		"event-logger",
+		otelslog.WithLoggerProvider(loggerProvider),
+	)))
+	return shutdown, nil
 }
 
 func serve() error {
@@ -46,7 +97,7 @@ func serve() error {
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 
-	log.Printf("event server listening on http://localhost:%s", port)
+	slog.Info("event server listening", "address", "http://localhost:"+port)
 	err := server.ListenAndServe()
 	if errors.Is(err, http.ErrServerClosed) {
 		return nil
@@ -57,7 +108,7 @@ func serve() error {
 // consumeEvent handles events one at a time, in the order they were received.
 func consumeEvent(events <-chan Event) {
 	for event := range events {
-		log.Printf("event %s %s", event.Name, event.Data)
+		slog.Info("Event:", "name:", event.Name, "data:", event.Data)
 	}
 }
 
@@ -85,7 +136,7 @@ func clientIP(r *http.Request) string {
 func newEventHandler(events chan<- Event) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 
-		log.Printf("EVENT: this event is coming from %v", clientIP(r))
+		slog.Info("Event request received", "client.ip:", clientIP(r))
 
 		r.Body = http.MaxBytesReader(w, r.Body, 4096)
 
