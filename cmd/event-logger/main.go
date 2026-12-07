@@ -2,6 +2,18 @@
 	the goal of this server is to expose an /api/events endpoint,
 	validate the incoming JSON, write it asynchronously to Kafka.
 	using the segmentio/kafka-go because of its simple (Idiomatic Go API (Reader/Writer))
+
+	Future plans:
+	Application event → Kafka: the event payload, for future app or analytics processing.
+	Telemetry log → Grafana: a structured record that helps you observe the app.
+	-------------------------------------------------
+	Browser → POST /events → validate and queue event
+                         ↓
+                  consumeEvent
+                   ↙        ↘
+            publish event   write slog record
+             to Kafka       → OTLP → Grafana
+	-------------------------------------------------
 */
 
 package main
