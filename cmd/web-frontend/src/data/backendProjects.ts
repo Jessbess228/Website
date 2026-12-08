@@ -15,8 +15,8 @@ export const backendProjects: BackendProject[] = [
       'Each of my services are deployed separately and communicate via REST API either directly or through a nginx proxy.\n\nThe backends were migrated from Node/Python to Go\nTo do this without my services going down, I split the work into phases and I used controlled deployments in GCP to ensure traffic always went to the working version.',
   },
   {
-    name: 'Grafana Site Monitoring',
+    name: 'DevOps & Observability',
     description:
-      'I set up Grafana (logs/metrics) so I can see traffic between services when something breaks',
+      'Built a Go HTTP event-ingestion service with JSON validation and asynchronous processing through a bounded in-memory queue.\n\nAdded OpenTelemetry tracing for incoming HTTP requests and structured Go logging, exporting telemetry through an OpenTelemetry Collector to Grafana Cloud.\n\nContainerized the application with a multi-stage Docker build and configured Docker Compose with a health-checked telemetry collector that runs in a sidecar.',
   },
 ]
