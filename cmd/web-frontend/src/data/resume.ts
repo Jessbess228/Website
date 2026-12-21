@@ -48,6 +48,7 @@ export const experience: ExperienceItem[] = [
     dates: 'Feb 2026 – Dec 2026',
     bullets: [
       'Created this website',
+      'Rewrote vibe coded webserver',
       'Learnt about concurrency and how to code in Go, by interacting with and creating json APIs',
       'Migrated cloud providers from AWS to GCP',
       'Established telemetry and metrics for the website',
