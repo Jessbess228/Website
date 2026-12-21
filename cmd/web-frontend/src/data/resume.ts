@@ -19,7 +19,7 @@ export const contact = {
   },
 }
 
-export const summary = `I'm Jess — A computer science graduate with experience in professional frontend development and a growing understanding of back end development. \n\n Currently learning Go in boot.devs 'create a webserver' course.`
+export const summary = `I'm Jess — A software engineer with experience in professional frontend development and application back end development.`
 
 export type ExperienceItem = {
   title: string
@@ -31,6 +31,28 @@ export type ExperienceItem = {
 }
 
 export const experience: ExperienceItem[] = [
+  {
+    title: 'Forward Deployed Engineer',
+    company: '',
+    dates: 'Dec 2026 – Present',
+    bullets: [
+      'Currently learning how to:',
+      'Design framework agnostic agentic workflows and build MCP tools that use them.',
+      'Build RAG pipelines (By using retrieval architectures, embedding strategies, chunking, and pipeline orchestration)',
+      'Building evaluation harnesses for the AI system.',
+    ],
+  },
+  {
+    title: 'Computer Science Student ',
+    company: '',
+    dates: 'Feb 2026 – Dec 2026',
+    bullets: [
+      'Created this website',
+      'Learnt about concurrency and how to code in Go, by interacting with and creating json APIs',
+      'Migrated cloud providers from AWS to GCP',
+      'Established telemetry and metrics for the website',
+    ],
+  },
   {
     title: 'Software Engineering Intern',
     company: 'Propeller',
