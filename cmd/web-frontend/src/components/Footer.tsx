@@ -2,7 +2,6 @@ import Box from '@mui/material/Box'
 import Link from '@mui/material/Link'
 import Typography from '@mui/material/Typography'
 import { design as d, weight } from '../designTokens'
-/* Pulls email / location / name from resume data so contact info stays in one place. */
 import { contact } from '../data/resume'
 
 export function Footer() {
